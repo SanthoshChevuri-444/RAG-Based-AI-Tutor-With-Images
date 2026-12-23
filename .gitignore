@@ -1,4 +1,22 @@
+
+# Python virtual environment
 .venv/
-data/*/
+
+# Environment variables
 .env
+
+# Python cache
 __pycache__/
+*.py[cod]
+
+# Generated topic data
+data/*/
+
+# Temporary test files
+fake.pdf
+large.pdf
+scanned.pdf
+long_question.txt
+
+# macOS
+.DS_Store
