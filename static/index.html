@@ -1,106 +1,403 @@
-
 <!doctype html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AI Tutor</title>
   <style>
-    body { font-family: sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
-    #log { border: 1px solid #ccc; min-height: 300px; max-height: 55vh; overflow-y: auto; padding: .5rem; }
-    .u { color: #036; margin: .5rem 0; }
-    .a { background: #f4f4f4; padding: .5rem; margin: .5rem 0; white-space: pre-wrap; }
-    img { max-width: 100%; max-height: 260px; display: block; margin-top: .5rem; }
-    .err { color: #b00; }
+    :root {
+      --bg: #f6f1e7;
+      --card: #fffdf9;
+      --fg: #2c241b;
+      --muted: #756858;
+      --surface: #f2ece1;
+      --border: #dfd6c7;
+      --accent: #1b6b52;
+      --accent-hover: #14523f;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --err: #b91c1c;
+      --err-bg: #fef2f2;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 2px 12px rgba(44, 36, 27, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.55;
+    }
+
+    .app {
+      max-width: 780px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding: 1.5rem 1.25rem;
+      gap: 1rem;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1.5px solid var(--border);
+      padding-bottom: 0.75rem;
+    }
+
+    header h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--fg);
+    }
+
+    header span {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--amber);
+      background: var(--amber-bg);
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+    }
+
+    .upload-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.85rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--card);
+      box-shadow: var(--shadow);
+    }
+
+    input[type="file"] {
+      flex: 1 1 220px;
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+
+    input[type="file"]::file-selector-button {
+      background: var(--surface);
+      color: var(--fg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.45rem 0.8rem;
+      margin-right: 0.65rem;
+      font-size: 0.825rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    input[type="file"]::file-selector-button:hover {
+      background: var(--border);
+    }
+
+    button {
+      background: var(--accent);
+      color: #ffffff;
+      border: 1px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 0.52rem 1.05rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    button:disabled {
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--muted);
+      cursor: not-allowed;
+    }
+
+    button:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    #st {
+      flex: 1 1 100%;
+      font-size: 0.825rem;
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    #st:empty { display: none; }
+
+    #log {
+      flex: 1 1 auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      min-height: 320px;
+      max-height: 60vh;
+      overflow-y: auto;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      background: var(--card);
+      box-shadow: var(--shadow);
+    }
+
+    .empty-state {
+      margin: auto;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.925rem;
+      max-width: 340px;
+    }
+
+    .msg {
+      padding: 0.8rem 1rem;
+      max-width: 86%;
+      border-radius: var(--radius);
+      word-wrap: break-word;
+    }
+
+    .u {
+      align-self: flex-end;
+      background: var(--accent);
+      color: #ffffff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .a {
+      align-self: flex-start;
+      background: var(--surface);
+      color: var(--fg);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+      white-space: pre-wrap;
+    }
+
+    .msg-label {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.25rem;
+      opacity: 0.75;
+    }
+
+    .a figure {
+      margin: 0.75rem 0 0;
+      padding-top: 0.7rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .a img {
+      max-width: 100%;
+      max-height: 260px;
+      display: block;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: #ffffff;
+    }
+
+    .a figcaption {
+      margin-top: 0.35rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .sources {
+      margin-top: 0.6rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--amber);
+      border-top: 1px solid var(--border);
+      padding-top: 0.45rem;
+    }
+
+    .err {
+      color: var(--err);
+      background: var(--err-bg);
+      font-weight: 600;
+      border-left: 3px solid var(--err);
+      padding: 0.25rem 0.55rem;
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    .chat-form {
+      display: flex;
+      gap: 0.6rem;
+    }
+
+    .chat-form input {
+      flex: 1 1 auto;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.95rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--card);
+      color: var(--fg);
+      box-shadow: var(--shadow);
+    }
+
+    .chat-form input:disabled {
+      background: var(--surface);
+      color: var(--muted);
+      box-shadow: none;
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
   </style>
 </head>
 <body>
-  <h2>AI Tutor</h2>
-  <p>
-    <input type="file" id="f" accept="application/pdf">
-    <button id="up">Upload</button> <span id="st"></span>
-  </p>
-  <div id="log"></div>
-  <p>
-    <input id="q" size="60" placeholder="Ask a question..." disabled>
-    <button id="go" disabled>Send</button>
-  </p>
-<script>
-let topic = null;
-const $ = id => document.getElementById(id);
-const log = $('log');
+  <main class="app">
+    <header>
+      <h1>AI Tutor</h1>
+      <span>Chapter Q&amp;A</span>
+    </header>
 
-function add(cls, html) {
-  const d = document.createElement('div');
-  d.className = cls; d.innerHTML = html;
-  log.appendChild(d); log.scrollTop = log.scrollHeight;
-  return d;
-}
+    <section class="upload-bar" aria-label="Upload chapter PDF">
+      <label for="f" class="visually-hidden">Choose a PDF chapter</label>
+      <input type="file" id="f" accept="application/pdf">
+      <button type="button" id="up">Upload PDF</button>
+      <span id="st" role="status" aria-live="polite"></span>
+    </section>
 
-// IMPORTANT: LLM output is untrusted text. Escape it before putting it in innerHTML (XSS).
-const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    <div id="log" role="log" aria-live="polite" aria-label="Conversation">
+      <div class="empty-state" id="empty">Upload a chapter PDF above to start asking questions.</div>
+    </div>
 
-$('up').onclick = async () => {
-  const f = $('f').files[0];
-  if (!f) { $('st').textContent = 'Choose a PDF first'; return; }
+    <form class="chat-form" id="chat-form">
+      <label for="q" class="visually-hidden">Ask a question</label>
+      <input id="q" type="text" placeholder="Ask a question about the chapter..." autocomplete="off" disabled>
+      <button type="submit" id="go" disabled>Send</button>
+    </form>
+  </main>
 
-  $('up').disabled = true;
-  $('st').textContent = 'Processing... (embedding chunks, can take a minute)';
+  <script>
+    let topic = null;
+    const $ = id => document.getElementById(id);
+    const log = $('log');
+    const form = $('chat-form');
+    const input = $('q');
 
-  const fd = new FormData();
-  fd.append('file', f);
+    function add(cls, html) {
+      const empty = $('empty');
+      if (empty) empty.remove();
+      const d = document.createElement('div');
+      d.className = 'msg ' + cls;
+      d.innerHTML = html;
+      log.appendChild(d);
+      log.scrollTop = log.scrollHeight;
+      return d;
+    }
 
-  try {
-    const r = await fetch('/upload', { method: 'POST', body: fd });
-    const j = await r.json();
+    // IMPORTANT: LLM output is untrusted text. Escape it before putting it in innerHTML (XSS).
+    const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-    if (!r.ok) throw new Error(j.detail || r.status);
+    $('up').onclick = async () => {
+      const f = $('f').files[0];
+      if (!f) { $('st').textContent = 'Choose a PDF first.'; return; }
 
-    topic = j.topicId;
-    $('st').textContent = `Ready: ${j.pages} pages, ${j.chunks} chunks`;
-    $('q').disabled = $('go').disabled = false;
+      $('up').disabled = true;
+      $('st').textContent = 'Processing... (embedding chunks, can take a minute)';
 
-  } catch (e) {
-    $('st').innerHTML = '<span class="err">' + esc(e.message) + '</span>';
-  }
+      const fd = new FormData();
+      fd.append('file', f);
 
-  $('up').disabled = false;
-};
+      try {
+        const r = await fetch('/upload', { method: 'POST', body: fd });
+        const j = await r.json();
+        if (!r.ok) throw new Error(j.detail || r.status);
 
-async function send() {
-  const q = $('q').value.trim();
+        topic = j.topicId;
+        $('st').textContent = `Ready: ${j.pages} pages, ${j.chunks} chunks`;
+        input.disabled = $('go').disabled = false;
+        input.focus();
+      } catch (e) {
+        $('st').innerHTML = '<span class="err">' + esc(e.message) + '</span>';
+      }
 
-  if (!q || !topic) return;
+      $('up').disabled = false;
+    };
 
-  $('q').value = '';
-  $('go').disabled = true;
+    async function send() {
+      const q = input.value.trim();
+      if (!q || !topic) return;
 
-  add('u', '<b>You:</b> ' + esc(q));
+      input.value = '';
+      $('go').disabled = true;
 
-  const w = add('a', 'Thinking...');
+      add('u', '<span class="msg-label">You</span>' + esc(q));
+      const w = add('a', '<span class="msg-label">Tutor</span>Thinking...');
 
-  try {
-    const r = await fetch('/chat', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ topicId: topic, question: q })
+      try {
+        const r = await fetch('/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ topicId: topic, question: q })
+        });
+        const j = await r.json();
+        if (!r.ok) throw new Error(typeof j.detail === 'string' ? j.detail : 'Invalid request');
+
+        let body = '<span class="msg-label">Tutor</span>' + esc(j.answer);
+        if (j.image) {
+          body += `<figure><img src="${esc(j.image.url)}" alt="${esc(j.image.title)}"><figcaption>${esc(j.image.title)}</figcaption></figure>`;
+        }
+        if (Array.isArray(j.sources) && j.sources.length) {
+          const pages = [...new Set(j.sources.flatMap(s => s.pages || []))].sort((a, b) => a - b);
+          if (pages.length) {
+            body += `<div class="sources">Sources: p. ${pages.join(', ')}</div>`;
+          }
+        }
+        w.innerHTML = body;
+      } catch (e) {
+        w.innerHTML = '<span class="msg-label">Tutor</span><span class="err">Error: ' + esc(e.message) + '</span>';
+      }
+
+      $('go').disabled = false;
+      input.focus();
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      send();
     });
 
-    const j = await r.json();
-
-    if (!r.ok) throw new Error(typeof j.detail === 'string' ? j.detail : 'Invalid request');
-
-    w.innerHTML = esc(j.answer) + (j.image
-      ? `<img src="${j.image.url}" alt="${esc(j.image.title)}"><small>${esc(j.image.title)}</small>` : '');
-
-  } catch (e) {
-    w.innerHTML = '<span class="err">Error: ' + esc(e.message) + '</span>';
-  }
-
-  $('go').disabled = false;
-}
-
-$('go').onclick = send;
-$('q').onkeydown = e => { if (e.key === 'Enter') send(); };
-</script>
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (e.isComposing || e.keyCode === 229) return;
+        form.requestSubmit();
+      }
+    });
+  </script>
 </body>
 </html>
