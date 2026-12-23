@@ -52,7 +52,7 @@ ollama pull nomic-embed-text
 Clone the repository:
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/SanthoshChevuri-444/RAG-Based-AI-Tutor-With-Images
 cd ai-tutor
 ```
 
