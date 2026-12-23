@@ -52,7 +52,7 @@ ollama pull nomic-embed-text
 Clone the repository:
 
 ```bash
-git clone https://github.com/SanthoshChevuri-444/RAG-Based-AI-Tutor-With-Images
+git clone https://github.com/SanthoshChevuri-444/RAG-Based-AI-Tutor-With-Images.git ai-tutor
 cd ai-tutor
 ```
 
@@ -225,7 +225,7 @@ The project uses sentence-aware chunking instead of splitting text at arbitrary 
 | `nomic-embed-text` | Converts document chunks and questions into embeddings. |
 | `llama3.2:3b` | Generates answers using retrieved context. |
 | Ollama | Runs both models locally. |
-| NumPy | Stores and performs vector operations. |
+| NumPy | Stores embedding vectors in .npy files and performs similarity calculations using vectorized operations. |
 
 ### 5.6 Retrieval Threshold Selection
 
@@ -298,7 +298,7 @@ Where:
 | S | Final image relevance score |
 | Q | Semantic similarity between the image and student's question |
 | A | Semantic similarity between the image and generated answer |
-| K | Number of matching keywords |
+| K | Number of matching keywords (each matching keyword adds 0.03 to the image relevance score) |
 
 **Scoring weights:**
 
